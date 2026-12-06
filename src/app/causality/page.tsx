@@ -24,7 +24,7 @@ export default async function CausalityPage() {
       <ComingSoon
         lane={4}
         title="Causality Audit"
-        description="A service that tells forks from pipes from colliders, and knows when to stratify. Built after Lane 4."
+        description="A service that tells forks from pipes from colliders, and knows when to stratify."
       />
     );
   }
@@ -43,11 +43,8 @@ export default async function CausalityPage() {
           ? `Changing ${ctx.xLabel} would change ${ctx.yLabel}`
           : `Changing ${ctx.xLabel} would not change ${ctx.yLabel}`}
       </h1>
-      {/* TODO(yours): one sentence, your words, on what this service does. */}
       <p className="mt-4 max-w-prose text-muted">
-        My auditor reads a dataset and the story behind it, decides which causal structure
-        produced the data, and says whether the pattern is a cause or a coincidence. Every number
-        on this page comes from the same saved answer my API gave.
+        This auditor combines the data gaps with domain timing facts to identify the underlying causal DAG and determine whether an intervention would move the outcome.
       </p>
 
       <section className="mt-10">
@@ -69,7 +66,9 @@ export default async function CausalityPage() {
             <strong data-causality="structure" className="text-accent">
               {structure}
             </strong>
-            <span className="text-base text-muted"> ({STRUCTURE_NAMES[structure] ?? structure})</span>
+            <span className="text-base text-muted">
+              {" "}({STRUCTURE_NAMES[structure] ?? structure})
+            </span>
           </li>
           <li>
             Stratified effect on {String(ctx.yLabel)}:{" "}
@@ -79,7 +78,11 @@ export default async function CausalityPage() {
           </li>
           <li>
             Advice:{" "}
-            <strong>{answer.advice === "stratify" ? `compare within each level of ${ctx.zLabel}` : `do not split the data by ${ctx.zLabel}`}</strong>
+            <strong>
+              {answer.advice === "stratify"
+                ? `compare within each level of ${ctx.zLabel}`
+                : `do not stratify by ${ctx.zLabel}`}
+            </strong>
           </li>
         </ul>
         <p className="mt-3 max-w-prose text-muted">{String(answer.reasoning)}</p>
@@ -93,13 +96,8 @@ export default async function CausalityPage() {
           x1={String(ctx.x1)}
           yLabel={String(ctx.yLabel)}
         />
-        {/* TODO(yours): one or two sentences a manager could read: what the
-            comparison shows, and why the story about the third variable
-            decides which row to trust (Stations 4.4 and 4.5). */}
         <p className="mt-3 max-w-prose text-muted">
-          The top row compares the two groups over all the data. The rows below compare them
-          within each level of {String(ctx.zLabel)}. Which row to trust depends on the story about{" "}
-          {String(ctx.zLabel)}, not on which gap is bigger.
+          The top row compares {String(ctx.xLabel)} across all observations, while the bottom rows compare within each level of {String(ctx.zLabel)}; the causal story determines which comparison is valid.
         </p>
       </section>
 
@@ -108,15 +106,13 @@ export default async function CausalityPage() {
         <img
           data-causality="dag"
           src={`/images/causality/${structure}.png`}
-          alt={`DAG of ${STRUCTURE_NAMES[structure] ?? structure}: X is ${ctx.xLabel}, Z is ${ctx.zLabel}, Y is ${ctx.yLabel}.`}
+          alt={`DAG of ${STRUCTURE_NAMES[structure] ?? structure}: X is ${ctx.xLabel}, Z is ${ctx.zLabel}, Y is ${ctx.yLabel}`}
           className="mt-3 w-full max-w-md rounded-lg border border-line bg-white p-3"
         />
-        {/* TODO(yours): one sentence connecting the picture to the verdict:
-            which arrow (or missing arrow) makes it causal or not. */}
         <p className="mt-3 max-w-prose text-muted">
           {answer.causal
-            ? `Changing ${ctx.xLabel} changes ${ctx.yLabel}: an arrow runs from ${ctx.xLabel} to ${ctx.yLabel}, directly or through ${ctx.zLabel}.`
-            : `The gap between the ${ctx.xLabel} groups does not come from an arrow from ${ctx.xLabel} to ${ctx.yLabel}. It comes from ${ctx.zLabel}.`}
+            ? `An active causal path connects ${ctx.xLabel} to ${ctx.yLabel}, meaning changing ${ctx.xLabel} changes ${ctx.yLabel}.`
+            : `No unblocked causal arrow runs from ${ctx.xLabel} to ${ctx.yLabel}, so the observed pattern does not reflect a causal effect.`}
         </p>
       </section>
     </main>
