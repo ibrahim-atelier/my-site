@@ -4,8 +4,7 @@ import { saveLatest, type GroupMeans } from "@/lib/causality-store";
 /**
  * Challenge 4: the causality auditor's brain. Step 4 of the build guide
  * ("Build Your Causality Auditor", end of Lane 4 in the course book)
- * explains every line. Everything here is complete EXCEPT
- * classifyStructure(), which is yours to write (Step 4c).
+ * explains every line.
  */
 
 type Structure = "fork" | "pipe" | "collider" | "direct";
@@ -41,14 +40,22 @@ function stratifiedEffect(rows: Row[]): number {
   return weighted / rows.length;
 }
 
-// TODO(yours): Step 4c of the build guide. Return "fork", "pipe",
-// "collider", or "direct", using the two facts about Z and the two
-// effects. The guide's rule table and worked example show how.
+// Step 4c: Return "fork", "pipe", "collider", or "direct", using the two
+// facts about Z and the two effects.
 function classifyStructure(
   facts: { zTiming: "before-x" | "after-x"; zInfluencesX: boolean },
   naive: number,
   stratified: number
 ): Structure | null {
+  if (facts.zTiming === "before-x" && facts.zInfluencesX) {
+    return "fork";
+  }
+  const naiveReal = Math.abs(naive) >= VISIBLE;
+  const stratReal = Math.abs(stratified) >= VISIBLE;
+
+  if (naiveReal && !stratReal) return "pipe";
+  if (!naiveReal && stratReal) return "collider";
+  if (naiveReal && stratReal) return "direct";
   return null;
 }
 
